@@ -1,0 +1,32 @@
+title: 우아놀이터 - 전국 어린이놀이터 안전검사 조회
+description: >-
+  전국 어린이놀이터 위치와 안전검사 합격·유효기간, 설치연도를 동네별로 확인하세요.
+  행정안전부 어린이놀이시설 공공데이터 기반.
+url: "https://wooaplayground.wooahouse.com"
+baseurl: ""
+lang: ko
+timezone: Asia/Seoul
+author: WooaHouse
+
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: false
+
+plugins:
+  - jekyll-sitemap
+  - jekyll-seo-tag
+
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - scripts/
+  - "*.py"
+  - "*.log"
+  - "*.txt"
+  - README.md
+  - .gitignore
+  - vendor/
+  - _rawdata/
+  - data/
+  - _data_src/

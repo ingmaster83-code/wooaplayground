@@ -1,0 +1,8 @@
+data/raw/
+_site/
+.jekyll-cache/
+Gemfile.lock
+.env
+data/*.log
+data/raw/
+data/watch.log

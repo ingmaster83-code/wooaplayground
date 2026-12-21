@@ -1,0 +1,97 @@
+---
+layout: default
+title: 전국 어린이놀이터 안전검사 조회
+description: 전국 어린이놀이터 위치와 안전검사 합격·유효기간, 설치연도를 동네별로 확인하세요. 행정안전부 공공데이터 기반.
+---
+
+<div class="hero">
+  <h1>우아놀이터 · 🛝 우리 동네 어린이놀이터</h1>
+  <p>놀이터 이름·아파트 단지·동네 이름으로 검색하고 안전검사 결과를 확인하세요</p>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" class="search-input"
+           placeholder="예) 래미안, 연무동, 수원 광교, 어린이공원..."
+           autocomplete="off" aria-label="놀이터 검색">
+    <button class="search-btn" onclick="doSearch()">🔍 검색</button>
+  </div>
+</div>
+
+<div class="page-with-sidebar">
+<div>
+<div id="search-results"></div>
+
+<div class="top-ad-bar">
+  <div style="font-size:.7rem;color:#9CA3AF;text-align:center">광고</div>
+  {% include ad.html %}
+</div>
+
+<div class="section" style="padding-bottom:0;">
+  <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:14px;padding:20px 24px;">
+    <p style="color:#7C2D12;line-height:1.8;font-size:.92rem;">
+      💡 전국 <strong id="totalCount">-</strong>곳 어린이놀이터의 설치연도, 안전검사(설치검사·정기시설검사) 합격 여부와 유효기간을 한 번에 확인하세요.
+      아파트 단지, 도시공원, 학교, 유치원·어린이집 놀이터까지 동네별로 찾을 수 있습니다.
+    </p>
+  </div>
+</div>
+
+<div class="section">
+  <h2 class="section-title">📍 지역별 놀이터 찾기</h2>
+  <div class="region-grid">
+    {% assign sidos = "서울,경기,인천,부산,대구,광주,대전,울산,세종,강원,충북,충남,전북,전남,경북,경남,제주" | split: "," %}
+    {% for s in sidos %}<a href="/region/{{ s | uri_escape }}/" class="region-btn">{{ s }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="section">
+  <div class="hb-box">
+    <h2>어린이놀이시설 안전검사란?</h2>
+    <p>어린이놀이시설 안전관리법에 따라 놀이터를 운영하는 관리주체는 설치 후 사용 전에 <strong>설치검사</strong>를 받고, 이후 <strong>2년마다 정기시설검사</strong>를 받아야 합니다. 합격하면 검사일로부터 2년간 유효기간이 부여됩니다. 우아놀이터는 행정안전부 공공데이터에 등록된 검사 이력을 놀이터별로 정리해 보여줍니다. <a href="/safety/" style="color:#EA580C">전국 안전검사 현황 보기 →</a></p>
+  </div>
+</div>
+</div>
+<aside class="tool-sidebar"></aside>
+</div>
+
+<script>
+var idx = null;
+function norm(s){return (s||'').toLowerCase().replace(/\s+/g,'');}
+function loadIndex(){
+  if (idx) return Promise.resolve(idx);
+  return fetch('/search_index.json').then(function(r){return r.json();}).then(function(a){
+    idx = a.map(function(x){return {n:x[0],s:x[1],do:x[2],sg:x[3],dn:x[4],t:x[5],c:x[6]};});
+    return idx;
+  });
+}
+fetch('/stats.json').then(function(r){return r.json();}).then(function(s){document.getElementById('totalCount').textContent = s.places.toLocaleString();});
+function doSearch(){
+  var q = document.getElementById('searchInput').value.trim();
+  var el = document.getElementById('search-results');
+  if (!q){ el.innerHTML=''; return; }
+  var toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+  loadIndex().then(function(list){
+    var out = [];
+    for (var i=0;i<list.length && out.length<400;i++){
+      var f=list[i], hay = norm(f.n+' '+f.do+' '+f.sg+' '+f.dn+' '+f.t);
+      var ok=true;
+      for (var j=0;j<toks.length;j++){ if (hay.indexOf(toks[j])<0){ok=false;break;} }
+      if (ok) out.push(f);
+    }
+    var nq = norm(q);
+    out.sort(function(a,b){
+      var as = norm(a.n).indexOf(nq)===0?0:1, bs = norm(b.n).indexOf(nq)===0?0:1;
+      return as-bs || b.c-a.c;
+    });
+    var shown = out.slice(0,40);
+    if (!shown.length){ el.innerHTML='<p style="text-align:center;padding:20px;color:#6B7280;">검색 결과가 없습니다. 놀이터 이름이나 동네 이름으로 다시 검색해 보세요.</p>'; return; }
+    el.innerHTML = '<div style="max-width:960px;margin:0 auto;padding:0 20px;"><p style="padding:8px 0;font-size:.9rem;color:#6B7280;">"'+q.replace(/</g,'&lt;')+'" 검색 결과 '+(out.length>=400?'400곳 이상':out.length+'곳')+'</p>'+
+      shown.map(function(f){return '<div class="search-result-item"><a href="/place/'+encodeURIComponent(f.s)+'/"><div class="search-result-thumb" style="background:#FFEDD5;display:flex;align-items:center;justify-content:center;font-size:1.5rem;border-radius:6px;">🛝</div><div><div class="search-result-name">'+f.n.replace(/</g,'&lt;')+'</div><div class="search-result-loc">📍 '+f.do+' '+f.sg+' '+f.dn+' · '+f.t+(f.c>1?' · 놀이시설 '+f.c+'곳':'')+'</div></div></a></div>';}).join('')+'</div>';
+    el.scrollIntoView({behavior:'smooth'});
+  });
+}
+var inp=document.getElementById('searchInput'), tm=null;
+inp.addEventListener('keydown',function(e){ if(e.key==='Enter') doSearch(); });
+inp.addEventListener('input',function(){ clearTimeout(tm); tm=setTimeout(doSearch,200); });
+inp.addEventListener('focus',function(){loadIndex();},{once:true});
+var urlQ=new URLSearchParams(location.search).get('q');
+if(urlQ){ inp.value=urlQ; doSearch(); }
+</script>
