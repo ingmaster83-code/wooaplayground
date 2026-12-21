@@ -14,4 +14,4 @@
 - 광고: `_includes/ad.html`, 플러그인 내 `ad` (production 에서만 실제 광고, 페이지당 최대 2개 + "광고" 라벨)
 - 쿠팡 파트너스 없음 (AdSense 전용)
 - 문의 메일: wooahouse02@gmail.com
-- `NAVER_TOKEN_PLACEHOLDER` (`_layouts/default.html`): 네이버 서치어드바이저 사이트 소유확인 토큰으로 교체 필요
+
